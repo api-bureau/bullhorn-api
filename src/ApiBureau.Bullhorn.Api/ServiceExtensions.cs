@@ -28,7 +28,8 @@ public static class ServiceExtensions
     {
         services.TryAddSingleton(Options.Create(configureSettings));
         services.AddHttpClient<BullhornHttpClient>()
-            .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(20));
+            // Timeout only: reads and writes are never retried here, see "Retry and recovery" in the README
+            .AddResilienceHandler("BullhornTimeout", builder => builder.AddTimeout(TimeSpan.FromSeconds(20)));
 
         services.AddSingleton<IBullhornClient, BullhornClient>();
     }
