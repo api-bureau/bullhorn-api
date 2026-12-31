@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace ApiBureau.Bullhorn.Api.Internals;
 
 internal class EntityOperations<T>
@@ -19,11 +21,11 @@ internal class EntityOperations<T>
     {
         var query = $"entity/{ResourcePath}/{id}?fields={fields ?? DefaultFields}";
         var response = await Client.GetAsync(query, cancellationToken).ConfigureAwait(false);
-        var entityResponse = await Client.DeserializeAsync<EntityResponse<T>>(response).ConfigureAwait(false);
+        var entityResponse = await Client.DeserializeAsync<EntityResponse<T>>(response, cancellationToken).ConfigureAwait(false);
 
         if (entityResponse is null)
         {
-            Client.LogError("Entity deserialization failed for {ResourcePath}.", ResourcePath);
+            Client.Logger.LogError("Entity deserialization failed for {ResourcePath}.", ResourcePath);
 
             return default;
         }
@@ -44,11 +46,11 @@ internal class EntityOperations<T>
 
         var query = $"entity/{ResourcePath}/{string.Join(",", idList)}?fields={fields ?? DefaultFields}";
         var response = await Client.GetAsync(query, cancellationToken).ConfigureAwait(false);
-        var entityResponse = await Client.DeserializeAsync<EntityResponse<List<T>>>(response).ConfigureAwait(false);
+        var entityResponse = await Client.DeserializeAsync<EntityResponse<List<T>>>(response, cancellationToken).ConfigureAwait(false);
 
         if (entityResponse is null)
         {
-            Client.LogError("Entity deserialization failed for {ResourcePath}.", ResourcePath);
+            Client.Logger.LogError("Entity deserialization failed for {ResourcePath}.", ResourcePath);
         }
 
         return entityResponse?.Data ?? [];

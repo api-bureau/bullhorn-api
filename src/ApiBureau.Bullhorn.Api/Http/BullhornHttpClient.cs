@@ -187,9 +187,7 @@ public sealed class BullhornHttpClient
             ?? throw new HttpRequestException("Bullhorn returned an empty response.");
     }
 
-    internal void LogWarning(string text) => _logger.LogWarning(text);
-
-    internal void LogError(string message, params object?[] args) => _logger.LogError(message, args);
+    internal ILogger Logger => _logger;
 
     private async Task<HttpResponseMessage> SendWriteAsync(HttpMethod method, string path, HttpContent? content, CancellationToken token)
     {

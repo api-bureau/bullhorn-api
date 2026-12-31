@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace ApiBureau.Bullhorn.Api.Endpoints;
 
 public sealed class EventEndpoint
@@ -63,7 +65,7 @@ public sealed class EventEndpoint
     {
         var query = $"{RequestUrl}/subscription/{subscriptionId}?maxEvents=100";
 
-        _client.LogWarning("Placement Event Subscription: This call might throw an error if expected the input to start with a no valid JSON cancellationToken (empty string), meaning no data in this case.");
+        _client.Logger.LogWarning("Placement Event Subscription: This call might throw an error if expected the input to start with a no valid JSON cancellationToken (empty string), meaning no data in this case.");
 
         var response = await _client.GetAsync(query, cancellationToken);
 
