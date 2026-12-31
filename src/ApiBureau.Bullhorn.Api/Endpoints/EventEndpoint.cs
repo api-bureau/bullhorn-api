@@ -57,15 +57,17 @@ public sealed class EventEndpoint
     }
 
     /// <summary>
-    /// Use try catch when calling this method. The subscription returns empty string if no data which is not standard and so it crashes.
+    /// Gets up to 100 new events of a subscription. Bullhorn returns an empty body instead of JSON when there are none,
+    /// so catch <see cref="System.Text.Json.JsonException"/> and treat it as no events.
     /// </summary>
-    /// <param name="subscriptionId"></param>
-    /// <returns></returns>
+    /// <param name="subscriptionId">The id used in <see cref="SubscribeAsync"/>.</param>
+    /// <returns>The events, or null when Bullhorn returned an unsuccessful status.</returns>
+    /// <exception cref="System.Text.Json.JsonException">The response body is empty or not valid JSON.</exception>
     public async Task<EventsDto?> GetAsync(string subscriptionId, CancellationToken cancellationToken)
     {
         var query = $"{RequestUrl}/subscription/{subscriptionId}?maxEvents=100";
 
-        _client.Logger.LogWarning("Placement Event Subscription: This call might throw an error if expected the input to start with a no valid JSON cancellationToken (empty string), meaning no data in this case.");
+        _client.Logger.LogWarning("Bullhorn returns an empty body instead of JSON when event subscription {SubscriptionId} has no new events, which throws a JsonException. Catch the JsonException and treat it as no events.", subscriptionId);
 
         var response = await _client.GetAsync(query, cancellationToken);
 
